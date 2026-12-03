@@ -6,7 +6,7 @@ dist/site/           – the public site: same page plus link-preview / app-icon
 import json, pathlib, shutil
 root = pathlib.Path(__file__).parent
 src = root / 'src'
-SITE = 'https://tianshu.vercel.app/'
+SITE = 'https://tianshu-sky.vercel.app/'
 DESC = '開飛機，在天空噴煙寫中文字。書法老師用紅筆批改、8 級評價；還能寫一句話送給朋友，讓他抬頭看你一筆一筆飛出來。'
 js = '\n'.join(p.read_text(encoding='utf-8') for p in sorted(src.glob('*.js')))
 head = (src / 'head.html').read_text(encoding='utf-8')

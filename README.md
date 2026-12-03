@@ -2,7 +2,7 @@
 
 開飛機，在天空噴煙寫中文字。書法老師用紅筆批改、8 級評價；還能寫一句話送給朋友，讓他抬頭看你一筆一筆飛出來。
 
-**玩：** https://tianshu.vercel.app/
+**玩：** https://tianshu-sky.vercel.app/
 
 ## 結構
 - `src/` 原始碼（`head.html` 是頁面骨架，`*.js` 依檔名順序合併）

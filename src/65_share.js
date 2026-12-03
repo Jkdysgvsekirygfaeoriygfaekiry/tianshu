@@ -1,9 +1,9 @@
 // ───────── sharing: a 9:16 story picture, the report card, the share sheet, links ─────────
-const SITE = 'https://tianshu.vercel.app/';
-// where friends should land: this page when it is the public site, otherwise the official address
+const SITE = 'https://tianshu-sky.vercel.app/';
+// where friends should land: the official address, unless this page is served from a domain of its own
 function siteUrl() {
   try {
-    if (topLevel() && /^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent\.com|claude\.site)$/i.test(location.hostname)) return location.origin + location.pathname;
+    if (topLevel() && /^https?:$/.test(location.protocol) && !/(^|\.)(claude\.ai|claudeusercontent\.com|claude\.site|vercel\.app)$/i.test(location.hostname)) return location.origin + location.pathname;
   } catch (e) { }
   return SITE;
 }
