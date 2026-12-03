@@ -245,8 +245,16 @@ function saveImage() {
   }
   downloadItem(it);
 }
+// inside the claude.ai viewer a page cannot download by itself; the viewer's downloads capability saves for it
+let DL = null;
+try { if (!topLevel() && window.claude && window.claude.use) window.claude.use('downloads').then(d => { DL = d; }, () => { }); } catch (e) { }
 function downloadItem(it) {
-  if (!topLevel()) { toast(IN.kind === 'touch' ? '長按圖片就能存到相簿' : '在圖片上按右鍵「另存圖片」'); return; }
+  if (!topLevel()) {
+    const hint = () => toast(IN.kind === 'touch' ? '長按圖片就能存到相簿' : '在圖片上按右鍵「另存圖片」');
+    if (!DL) { hint(); return; }
+    DL.save({ filename: it.name, data: it.blob }).then(() => toast('圖片存好了！'), e => { if (!e || e.code !== 'declined') hint(); });
+    return;
+  }
   const a = document.createElement('a'), u = URL.createObjectURL(it.blob);
   a.href = u; a.download = it.name; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 8000);
