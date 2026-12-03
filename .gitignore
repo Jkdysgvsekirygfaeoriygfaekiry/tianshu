@@ -1,0 +1,5 @@
+test/out/
+test/www/
+dist/bundle.js
+dist/index.html
+__pycache__/

@@ -1,0 +1,32 @@
+{
+ "name": "天書：在天空寫字",
+ "short_name": "天書",
+ "description": "開飛機，在天空噴煙寫中文字。書法老師用紅筆批改、8 級評價；還能寫一句話送給朋友，讓他抬頭看你一筆一筆飛出來。",
+ "lang": "zh-Hant",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#0b1230",
+ "theme_color": "#2a77c8",
+ "icons": [
+  {
+   "src": "/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>天書：在天空寫字</title>
+<!--__META__-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 輕快、帶點國小書法課的懷舊，加上夏日天空的開闊
+   IDEA: 天空是一張米字格練習紙，飛機是毛筆，書法老師拿紅筆批改
+   PICTURE: 全螢幕仰望天空，飛機噴煙寫字，巷子兩側的頂樓水塔剪影
+   COLOUR+TYPE: 天色（晴/黃昏/夜）+ 朱紅 #d83b2d + 墨 #221d19 + 宣紙 #f7f0df；霞鶩文楷 TC
+   LAYOUT: 畫布滿版，左手搖桿右手噴煙，面板像作業簿紙張浮在天空上 */
+:root{color-scheme:light dark;--paper:#f7f0df;--paper2:#ece0c2;--ink:#221d19;--ink2:#5b5148;--red:#d83b2d;--red2:#a9261b;--line:rgba(34,29,25,.16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b1230;overscroll-behavior:none}
+body{font:16px/1.55 "LXGW WenKai TC","Kaiti TC","BiauKai","STKaiti","KaiTi","Noto Serif TC","Noto Serif CJK TC",serif;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hide{display:none!important}
+.btn{appearance:none;border:2px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:14px;min-height:48px;padding:8px 18px;font-size:18px;line-height:1.2;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,box-shadow .12s;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn:focus-visible,.tile:focus-visible,.seg button:focus-visible,.ic:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+.btn.red{background:var(--red);border-color:var(--red2);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none}
+.btn.small{min-height:44px;font-size:16px;padding:6px 14px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.ic{appearance:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(247,240,223,.92);display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.2);cursor:pointer;padding:0;color:var(--ink)}
+.ic svg{width:22px;height:22px}
+.card{background:var(--paper);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.38);color:var(--ink)}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:rgba(8,12,30,.38);z-index:20}
+.overlay.clear{background:transparent;pointer-events:none}.overlay.clear>*{pointer-events:auto}
+h2{font-size:30px;line-height:1.1;margin:0 0 6px;font-weight:700}
+.sub{color:var(--ink2);font-size:15px;margin:0}
+/* title */
+#menu{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(540px,calc(100% - 24px));padding:18px 18px 14px;z-index:10}
+#menu .tag{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+#menu .tag p{margin:0;font-size:17px}
+#menu .tag em{font-style:normal;color:var(--red)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.big{min-height:62px;font-size:20px;flex-direction:column;gap:0}
+.big small{font-size:13px;opacity:.8;font-weight:400}
+.links{display:flex;justify-content:center;gap:18px;margin-top:10px}
+.links button{background:none;border:0;color:var(--ink2);font-size:15px;min-height:44px;padding:0 6px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#topR{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px;z-index:12}
+/* hud */
+#hud{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));z-index:8;pointer-events:none}
+#hud>*{pointer-events:auto}
+.chip{overflow:hidden;text-overflow:ellipsis;background:rgba(247,240,223,.93);color:var(--ink);border-radius:999px;padding:6px 14px;box-shadow:0 2px 10px rgba(0,0,0,.2);display:flex;align-items:center;gap:8px;white-space:nowrap;min-height:40px}
+#hChar{font-size:24px;color:var(--red);line-height:1}
+#hSub{font-size:14px;color:var(--ink2)}
+#hTime{font-variant-numeric:tabular-nums;font-size:16px}
+#hWind svg{width:18px;height:18px;transition:transform .6s}
+#hDone{margin-left:auto;white-space:nowrap;flex:none}
+#hud .ic{flex:none}
+#speed{margin-left:auto;display:flex;gap:6px}
+#speed button{min-width:46px;padding:6px 8px}
+#speed button.on{background:var(--red);border-color:var(--red2);color:#fff}
+/* controls */
+#ctl{position:fixed;inset:0;pointer-events:none;z-index:6}
+#joy{position:absolute;width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(255,255,255,.1);transition:opacity .2s}
+#joy.idle{opacity:.45}
+#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#joyLbl,#smkLbl{position:absolute;color:#fff;font-size:14px;text-shadow:0 1px 4px rgba(0,0,0,.6);white-space:nowrap}
+#smk{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(26px,calc(env(safe-area-inset-bottom) + 14px));width:108px;height:108px;border-radius:50%;display:grid;place-items:center;background:rgba(216,59,45,.8);color:#fff;font-size:22px;border:3px solid rgba(255,255,255,.75);box-shadow:0 6px 20px rgba(0,0,0,.25);transition:transform .08s,background .08s}
+#smk.on{background:#fff;color:var(--red);transform:scale(.93)}
+#ctl.mouse #joy,#ctl.mouse #smk{display:none}
+#tip{position:fixed;left:50%;bottom:max(170px,calc(env(safe-area-inset-bottom) + 160px));transform:translateX(-50%);z-index:9;text-align:center;padding:16px 22px;font-size:18px;line-height:1.6;pointer-events:none;max-width:calc(100% - 40px)}
+#tip b{color:var(--red)}
+body.mouse #tip{bottom:24px}
+#oob{position:fixed;z-index:7;width:40px;height:40px;margin:-20px;border-radius:50%;background:rgba(216,59,45,.9);color:#fff;display:grid;place-items:center;font-size:20px;pointer-events:none}
+/* lessons */
+#lessons{position:fixed;inset:0;background:var(--paper);z-index:15;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+#lessons header{display:flex;align-items:center;gap:12px;max-width:760px;margin:0 auto 10px}
+#lessons header h2{margin:0}
+.chap{max-width:760px;margin:0 auto;padding:14px 0;border-top:1px dashed var(--line)}
+.chap h3{margin:0;font-size:20px}
+.chap p{margin:2px 0 10px;color:var(--ink2);font-size:15px}
+.tiles{display:flex;flex-wrap:wrap;gap:12px}
+.tile{position:relative;width:78px;height:78px;border:2px solid var(--red);background-color:#fffaf0;border-radius:6px;cursor:pointer;display:grid;place-items:center;font-size:52px;line-height:1;color:transparent;-webkit-text-stroke:1.6px var(--red);padding:0}
+.tile::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent calc(50% - .5px),rgba(216,59,45,.28) calc(50% - .5px) calc(50% + .5px),transparent calc(50% + .5px)),linear-gradient(90deg,transparent calc(50% - .5px),rgba(216,59,45,.28) calc(50% - .5px) calc(50% + .5px),transparent calc(50% + .5px));pointer-events:none}
+.tile span{position:relative}
+.tile.done{color:var(--ink);-webkit-text-stroke:0}
+.tile i{position:absolute;right:-8px;bottom:-8px;background:var(--red);color:#fff;font-style:normal;font-size:13px;-webkit-text-stroke:0;padding:2px 5px;border-radius:4px;transform:rotate(-6deg);line-height:1.3}
+/* brief */
+#brief .card{width:min(440px,100%);padding:20px;text-align:center}
+.bigTile{width:150px;height:150px;font-size:110px;margin:4px auto 12px;cursor:default}
+.bigTile.free{color:var(--ink2);-webkit-text-stroke:0;font-size:22px}
+.seg{display:flex;background:var(--paper2);border-radius:12px;padding:4px;gap:4px;margin:12px 0 6px}
+.seg button{flex:1;border:0;background:transparent;min-height:44px;border-radius:9px;font-size:16px;cursor:pointer;color:var(--ink2)}
+.seg button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.modeDesc{font-size:14px;color:var(--ink2);min-height:2.6em;margin:4px 0 12px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.row .btn{flex:1 1 0}
+.best{font-size:15px;color:var(--ink2);margin:0 0 4px}
+.best b{color:var(--red)}
+/* result */
+#result .wrap{display:flex;flex-direction:column;align-items:center;gap:12px;width:min(520px,100%)}
+#sheet{width:min(100%,calc((100dvh - 236px)*0.8));height:auto;aspect-ratio:4/5;border-radius:6px;box-shadow:0 18px 50px rgba(0,0,0,.45);background:#f7efdc}
+#result .row{width:100%}
+#result .btn.ghost{background:rgba(247,240,223,.94);border-color:rgba(34,29,25,.5)}
+.rhint{margin:-2px 0 0;background:rgba(247,240,223,.95);color:var(--red);font-weight:700;padding:6px 16px;border-radius:999px;font-size:16px;box-shadow:0 4px 14px rgba(0,0,0,.28);text-align:center}
+/* reveal ui */
+#revealUi{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(560px,calc(100% - 24px));z-index:10;display:flex;flex-direction:column;gap:10px}
+#revealUi .row{background:rgba(247,240,223,.94);padding:10px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.3);flex-wrap:nowrap}
+#revealUi .btn{font-size:17px;padding:8px 10px;white-space:nowrap}
+/* compose */
+#compose .card,#shareBox .card,#gift .card,#help .card{width:min(460px,100%);padding:22px;max-height:calc(100dvh - 32px);overflow-y:auto}
+#msg{width:100%;font:inherit;font-size:34px;text-align:center;letter-spacing:.2em;padding:10px;border:2px solid var(--ink);border-radius:14px;background:#fffaf0;color:var(--ink);margin:12px 0 6px;-webkit-user-select:text;user-select:text}
+#msg:focus{outline:3px solid #ffd166;outline-offset:2px}
+.hint{font-size:14px;color:var(--ink2);margin:0 0 12px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.presets button{border:1.5px solid var(--line);background:#fffaf0;border-radius:999px;min-height:40px;padding:4px 14px;cursor:pointer;font-size:16px}
+.err{color:var(--red);font-size:14px;min-height:1.4em;margin:0 0 8px}
+/* share */
+#shareBox .card{padding:16px 18px 18px}
+.shTop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.shTop h2{margin:0}
+.shTop .ic{box-shadow:none;background:var(--paper2);flex:none}
+#sPick{margin:10px 0 0}
+.shot{position:relative;display:flex;justify-content:center;margin:12px 0 4px}
+#shareImg{display:block;height:min(44vh,440px);max-width:100%;width:auto;object-fit:contain;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.28);background:#d9cdb2;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#shareImg.wait{opacity:.25}
+#shareImg:not([src]){visibility:hidden}
+.spin{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;color:var(--ink2);pointer-events:none}
+.spin::before{content:"";width:26px;height:26px;border-radius:50%;border:3px solid rgba(34,29,25,.15);border-top-color:var(--red);animation:spin 0.9s linear infinite;margin-bottom:6px}
+.spin{grid-template-rows:auto auto;align-content:center;justify-items:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+#shareBox .btn svg{width:20px;height:20px;flex:none}
+.quick{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}.quick.four{grid-template-columns:repeat(4,1fr)}
+.quick .q{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;font-size:14px;font-weight:700;text-decoration:none;color:#fff;border:0;cursor:pointer;padding:0 2px;white-space:nowrap}
+.q.line{background:#06c755}.q.th{background:#221d19}.q.fb{background:#1877f2}.q.x{background:#3a3330}.q.cp{background:transparent;color:var(--ink);border:2px solid rgba(34,29,25,.55)}
+.quick .q:active{transform:translateY(1px)}
+.quick .q:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+#shareTxt{width:100%;font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:10px;padding:10px;background:#fffaf0;resize:none;color:var(--ink);-webkit-user-select:text;user-select:text;margin-top:10px}
+@media (prefers-reduced-motion:reduce){.spin::before{animation:none}}
+.note{font-size:14px;color:var(--ink2);margin:6px 0 12px}
+.note b{color:var(--red)}
+/* help */
+#help ol{padding-left:1.3em;margin:10px 0}
+#help li{margin:6px 0}
+.fact{background:#fffaf0;border-left:4px solid var(--red);padding:10px 12px;border-radius:6px;font-size:15px;margin:12px 0}
+#toast{position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top) + 60px));transform:translateX(-50%) translateY(-20px);background:var(--ink);color:var(--paper);padding:10px 18px;border-radius:999px;z-index:40;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;font-size:16px;max-width:calc(100% - 40px);text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30;transition:opacity .35s}
+@media (max-width:380px){.big{font-size:18px}.tile{width:70px;height:70px;font-size:46px}h2{font-size:26px}}
+@media (prefers-reduced-motion:reduce){.btn,#toast,#flash{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="天空畫布"></canvas>
+<div id="flash"></div>
+
+<div id="topR">
+  <button class="ic" id="bHelp" aria-label="怎麼玩"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.9v.4"/><circle cx="12" cy="17.2" r=".6" fill="currentColor"/></svg></button>
+  <button class="ic" id="bSound" aria-label="音效開關"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w1" d="M15.5 9a4 4 0 0 1 0 6"/><path class="w2" d="M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5" style="display:none"/></svg></button>
+</div>
+
+<section id="menu" class="card hide" aria-label="主選單">
+  <div class="tag"><p>開飛機，在天空寫字。<br><em>寫歪了，就是天書。</em></p></div>
+  <div class="grid2">
+    <button class="btn big red" id="mLearn">學寫字<small>從「一」飛到「永」</small></button>
+    <button class="btn big" id="mDaily">今日一字<small id="dailyLbl">每天一題</small></button>
+    <button class="btn big" id="mLetter">寫給你<small>飛一句話送人</small></button>
+    <button class="btn big ghost" id="mFree">自由飛行<small>想畫什麼都行</small></button>
+  </div>
+</section>
+
+<div id="hud" class="hide">
+  <button class="ic" id="hBack" aria-label="離開"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="chip"><b id="hChar">十</b><span id="hSub">第一課</span></div>
+  <div class="chip" id="hInfo"><span id="hTime">0:00</span><span id="hWind" aria-label="風向"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 7l5 5-5 5"/></svg></span></div>
+  <button class="btn red small" id="hDone">寫好了</button>
+  <div id="speed" class="hide"><button class="btn small ghost" data-s="1">1×</button><button class="btn small ghost" data-s="2">2×</button><button class="btn small ghost" data-s="4">4×</button></div>
+</div>
+
+<div id="ctl" class="hide"><div id="joy" class="idle"><div id="knob"></div></div><div id="smk">噴煙</div></div>
+<div id="oob" class="hide"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></div>
+<div id="tip" class="card hide"></div>
+
+<section id="lessons" class="hide" aria-label="學寫字">
+  <header><button class="ic" id="lBack" aria-label="返回"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div><h2>書法學堂</h2><p class="sub" id="lProg">一課一課飛，畢業考是「永」</p></div></header>
+  <div id="chaps"></div>
+</section>
+
+<section id="brief" class="overlay hide"><div class="card">
+  <div class="tile bigTile" id="bTile"><span>十</span></div>
+  <h2 id="bTitle">十</h2>
+  <p class="sub" id="bDesc">第一課</p>
+  <p class="best" id="bBest"></p>
+  <div class="seg" id="bSeg" role="tablist"><button data-m="guide" class="on">描紅</button><button data-m="memory">臨帖</button><button data-m="mirror">反寫</button></div>
+  <p class="modeDesc" id="bModeDesc"></p>
+  <div class="row"><button class="btn ghost" id="bDemo">看示範</button><button class="btn red" id="bGo">起飛</button></div>
+  <div class="row" style="margin-top:8px"><button class="btn ghost small" id="bCancel">返回</button></div>
+</div></section>
+
+<section id="result" class="overlay hide"><div class="wrap">
+  <canvas id="sheet" width="1080" height="1350" aria-label="老師的批改"></canvas>
+  <p id="rHint" class="rhint"></p>
+  <div class="row"><button class="btn red" id="rReveal">從地面看</button><button class="btn" id="rShare">分享</button></div>
+  <div class="row"><button class="btn ghost small" id="rAgain">再寫一次</button><button class="btn ghost small" id="rNext">下一個</button><button class="btn ghost small" id="rMenu">選單</button></div>
+</div></section>
+
+<section id="revealUi" class="hide"><div class="row" id="revRow"></div></section>
+
+<section id="compose" class="overlay hide"><div class="card">
+  <h2>寫給你</h2>
+  <p class="sub">親手開飛機，把一句話寫在天上。寫完會產生連結，對方打開就看得到你飛的過程。</p>
+  <input id="msg" maxlength="12" autocomplete="off" placeholder="生日快樂" aria-label="想寫的字">
+  <p class="hint">最多 6 個字，中文、英文、數字都可以。</p>
+  <div class="presets" id="presets"></div>
+  <div class="seg" id="cSky"><button data-t="day">晴天</button><button data-t="dusk">黃昏</button><button data-t="night">夜空</button></div>
+  <p class="err" id="cErr"></p>
+  <div class="row"><button class="btn ghost" id="cCancel">取消</button><button class="btn red" id="cGo">開始寫</button></div>
+</div></section>
+
+<section id="shareBox" class="overlay hide" role="dialog" aria-labelledby="sTitle"><div class="card">
+  <div class="shTop"><h2 id="sTitle">分享</h2><button class="ic" id="sClose" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="seg" id="sPick"><button data-k="sky">限動圖 9:16</button><button data-k="sheet">成績單</button></div>
+  <div class="shot"><img id="shareImg" alt=""><div class="spin" id="sSpin">畫圖中…</div></div>
+  <p class="note" id="sNote"></p>
+  <div class="row"><button class="btn" id="sSave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>存圖片</span></button><button class="btn red" id="sShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4 18-7z"/></svg><span>傳給朋友</span></button></div>
+  <div class="quick" id="sQuick">
+    <a class="q line" id="qLine" target="_blank" rel="noopener">LINE</a><a class="q th" id="qTh" target="_blank" rel="noopener">Threads</a><a class="q fb" id="qFb" target="_blank" rel="noopener">FB</a><a class="q x" id="qX" target="_blank" rel="noopener">X</a><button class="q cp" id="sCopy">複製</button>
+  </div>
+  <textarea id="shareTxt" class="hide" rows="3" readonly aria-label="分享文字"></textarea>
+</div></section>
+
+<section id="gift" class="overlay hide"><div class="card" style="text-align:center">
+  <p class="sub" id="gFrom">有人在天空寫了字給你</p>
+  <h2 style="font-size:36px;margin:10px 0 14px" id="gHead">抬頭看</h2>
+  <p class="hint" id="gHint">一架小飛機正在你頭頂上，準備噴煙寫字。</p>
+  <div class="row"><button class="btn red big" id="gGo">抬頭看</button></div>
+</div></section>
+
+<section id="help" class="overlay hide"><div class="card">
+  <h2>怎麼玩</h2>
+  <ol>
+    <li><b>左半邊螢幕拖曳</b>：飛機往你拖的方向轉彎。</li>
+    <li><b>右半邊螢幕按住</b>：噴煙寫字，放開就停。</li>
+    <li>電腦上：滑鼠移動轉向、按住左鍵噴煙；或方向鍵＋空白鍵。</li>
+    <li>飛機不會停，轉角要繞個圈再下筆。寫好了按「寫好了」，老師會批改。</li>
+  </ol>
+  <div class="fact"><b>冷知識</b>　真正的空中寫字飛行員要「反著寫」，因為看字的人在地面、從下往上看。玩「反寫」模式就是飛行員視角。</div>
+  <p class="sub">模式：描紅＝照著紅字寫；臨帖＝紅字只出現三秒；反寫＝飛行員視角，畫面左右顛倒。</p>
+  <div class="row" style="margin-top:14px"><button class="btn red" id="hpClose">知道了</button></div>
+</div></section>
+
+<div id="toast" role="status"></div>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>
